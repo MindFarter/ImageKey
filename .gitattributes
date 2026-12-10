@@ -1,0 +1,2 @@
+# Patches must reach git apply exactly as they are
+*.patch -text

@@ -1,0 +1,102 @@
+diff --git a/src/button.c b/src/button.c
+index 96cf21a..0a37309 100644
+--- a/src/button.c
++++ b/src/button.c
+@@ -51,6 +51,10 @@ volatile bool cancel_button = false;
+ bool touch_accept_button = false;
+ volatile bool force_button_wait = false;
+ 
++#ifndef PICOKEYS_BUTTON_TIMEOUT_MS
++#define PICOKEYS_BUTTON_TIMEOUT_MS 30000   // ImageKey builds set 60000
++#endif
++
+ #if !defined(ENABLE_EMULATION)
+ #ifdef ESP_PLATFORM
+ static bool picok_board_button_read(void) {
+@@ -121,13 +125,14 @@ void button_wait_start_timeout(uint32_t timeout_seconds) {
+         return;
+     }
+     if (button_timeout == 0) {
+-        button_timeout = 30000;
++        button_timeout = PICOKEYS_BUTTON_TIMEOUT_MS;
+     }
+     signal_user_presence_request_data_t data = {
+         .timeout = button_timeout / 1000,
+     };
+     signal_emit_param(SIGNAL_USER_PRESENCE_REQUEST, &data);
+     cancel_button = false;
++    touch_accept_button = false;
+     async_button_wait = true;
+     async_button_pressed = picok_board_button_read();
+     async_button_started = board_millis();
+@@ -153,7 +158,8 @@ void button_wait_poll(void) {
+     else if (async_button_started + async_button_timeout < now || (async_button_pressed && async_button_started + 15000 < now)) {
+         result = BUTTON_EV_TIMEOUT;
+     }
+-    else if (async_button_pressed && !pressed) {
++    else if (touch_accept_button || (async_button_pressed && !pressed)) {
++        // touch_accept_button: Approve pressed on a screen (ImageKey)
+         result = BUTTON_EV_PRESSED;
+     }
+     if (result == BUTTON_EV_NONE) {
+diff --git a/src/compat/esp_compat.h b/src/compat/esp_compat.h
+index a49016b..2d79ae1 100644
+--- a/src/compat/esp_compat.h
++++ b/src/compat/esp_compat.h
+@@ -43,7 +43,14 @@ static inline void task_wrapper(void *arg) {
+     func(NULL);
+     vTaskDelete(NULL);
+ }
+-#define multicore_launch_func_core1(func) xTaskCreatePinnedToCore(task_wrapper, "core1", 4096*ITF_TOTAL*2, (void *)func, CONFIG_TINYUSB_TASK_PRIORITY - 2, &hcore1, ESP32_CORE1)
++#ifndef PICOKEYS_TASK_EXTRA_STACK
++#ifdef ENABLE_PQC
++#define PICOKEYS_TASK_EXTRA_STACK 24576 // ML-DSA key generation and signing use about 18 KB of stack
++#else
++#define PICOKEYS_TASK_EXTRA_STACK 0
++#endif
++#endif
++#define multicore_launch_func_core1(func) xTaskCreatePinnedToCore(task_wrapper, "core1", 4096*ITF_TOTAL*2 + PICOKEYS_TASK_EXTRA_STACK, (void *)func, CONFIG_TINYUSB_TASK_PRIORITY - 2, &hcore1, ESP32_CORE1)
+ #define multicore_reset_core1() do { if (hcore1) { eTaskState e = eTaskGetState(hcore1); if (e <= eSuspended) { vTaskDelete(hcore1); }} }while(0)
+ #define sleep_ms(a) vTaskDelay(a / portTICK_PERIOD_MS)
+ static inline uint32_t board_millis(void) {
+diff --git a/src/main.c b/src/main.c
+index 7a910ac..f0e555f 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -105,6 +105,10 @@ WEAK int picokey_init(void) {
+     return 0;
+ }
+ 
++#ifdef ENABLE_LVGL_UI
++extern void platform_ui_task(void);
++#endif
++
+ void execute_tasks(void);
+ void execute_tasks(void) {
+ #if !defined(ENABLE_EMULATION) && !defined(ESP_PLATFORM)
+@@ -223,7 +227,7 @@ int main(void) {
+ #endif
+ 
+ #ifdef ESP_PLATFORM
+-    xTaskCreatePinnedToCore(core0_loop, "core0", 4096*ITF_TOTAL*2, NULL, CONFIG_TINYUSB_TASK_PRIORITY - 1, &hcore0, ESP32_CORE0);
++    xTaskCreatePinnedToCore(core0_loop, "core0", 4096*ITF_TOTAL*2 + PICOKEYS_TASK_EXTRA_STACK, NULL, CONFIG_TINYUSB_TASK_PRIORITY - 1, &hcore0, ESP32_CORE0);
+ #else
+     core0_loop(NULL);
+ #endif
+diff --git a/src/otp/otp.c b/src/otp/otp.c
+index d465192..e0c8baf 100644
+--- a/src/otp/otp.c
++++ b/src/otp/otp.c
+@@ -34,6 +34,12 @@ bool otp_is_secure_boot_locked(void) {
+     return otp_platform_is_secure_boot_locked();
+ }
+ 
++// ImageKey: lets a secure element change the master key before anything uses it
++__attribute__((weak)) void picokeys_otp_key_hook(const uint8_t **key) {
++    (void)key;
++}
++
+ void otp_init(void) {
+     otp_platform_init(&otp_key_1, &otp_key_2);
++    picokeys_otp_key_hook(&otp_key_1);
+ }

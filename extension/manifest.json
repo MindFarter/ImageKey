@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "ImageKey",
+  "version": "0.0.7",
+  "description": "Put your own picture on your ImageKey for the site you are on.",
+  "action": {
+    "default_title": "ImageKey",
+    "default_popup": "popup.html"
+  },
+  "permissions": [
+    "activeTab"
+  ],
+  "homepage_url": "https://github.com/MindFarter/ImageKey"
+}

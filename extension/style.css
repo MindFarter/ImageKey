@@ -1,0 +1,77 @@
+/* SPDX-License-Identifier: AGPL-3.0-only
+   SPDX-FileCopyrightText: 2026 MindFarter <https://github.com/MindFarter/ImageKey> */
+/* Large, plain and high-contrast: made for people who find computers hard. */
+body {
+  font: 20px/1.5 system-ui, sans-serif;
+  color: #111;
+  background: #fff;
+  margin: 0;
+}
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px;
+}
+h1 { font-size: 32px; margin: 0 0 16px; }
+h2 { font-size: 24px; margin: 32px 0 8px; }
+section { border-top: 2px solid #ddd; }
+label { display: block; margin-bottom: 8px; }
+input[type="text"] {
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 2px solid #555;
+  border-radius: 8px;
+}
+input[type="file"] { font: inherit; }
+button {
+  font: inherit;
+  padding: 12px 20px;
+  border: 2px solid #1a4fa0;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a4fa0;
+  cursor: pointer;
+}
+button.big {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  background: #1a4fa0;
+  color: #fff;
+  font-weight: 600;
+}
+button:disabled { opacity: 0.5; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 4px solid #f2b600; outline-offset: 2px; }
+.status {
+  padding: 16px;
+  background: #eef4ff;
+  border: 2px solid #1a4fa0;
+  border-radius: 8px;
+  font-weight: 600;
+}
+canvas {
+  width: 256px;
+  height: 256px;
+  image-rendering: pixelated;
+  border: 2px solid #555;
+  border-radius: 8px;
+}
+ul { list-style: none; padding: 0; }
+li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #ddd;
+}
+.popup { width: 320px; padding: 16px; }
+.popup .site { font-size: 24px; font-weight: 600; margin-top: 0; word-break: break-all; }
+
+.note {
+  padding: 12px 16px;
+  background: #fff6db;
+  border: 2px solid #b78a00;
+  border-radius: 8px;
+}

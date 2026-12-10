@@ -1,0 +1,16 @@
+# ImageKey hardening. Used only when building with -DIMAGEKEY_SECURE=ON.
+# PERMANENT: the first boot burns eFuses that cannot be undone. Test the key fully
+# without this file first, and practise on a spare board.
+
+# Secure Boot V2: the chip only runs a bootloader and app signed with your key.
+CONFIG_SECURE_BOOT=y
+CONFIG_SECURE_BOOT_V2_ENABLED=y
+CONFIG_SECURE_SIGNED_APPS_RSA_SCHEME=y
+CONFIG_SECURE_BOOT_SIGNING_KEY="../imagekey_signing_key.pem"
+
+# Flash encryption: the app and the passkey partition are unreadable if the flash is copied.
+CONFIG_SECURE_FLASH_ENC_ENABLED=y
+CONFIG_SECURE_FLASH_ENCRYPTION_MODE_RELEASE=y
+
+# The ROM's USB/serial download mode only accepts signed, encrypted updates.
+CONFIG_SECURE_ENABLE_SECURE_ROM_DL_MODE=y

@@ -1,0 +1,13 @@
+# ImageKey settings for the Waveshare ESP32-S3-LCD-1.47 (ESP32-S3R8: 16 MB flash, 8 MB octal PSRAM).
+# Paths are relative to the pico-fido folder, with ImageKey next to it.
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="../ImageKey/esp32/partitions.csv"
+CONFIG_PARTITION_TABLE_FILENAME="../ImageKey/esp32/partitions.csv"
+CONFIG_PARTITION_TABLE_OFFSET=0x10000
+# Use the lv_conf.h exported by LCD Wizard, not LVGL's menuconfig values.
+CONFIG_LV_CONF_SKIP=n
+# Long file names on the SD card (picture files are named by the site's hash).
+CONFIG_FATFS_LFN_HEAP=y
