@@ -1,4 +1,4 @@
-# ImageKey
+# ImageKey    [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/MindFarter/ImageKey)
 
 Version 0.0.7
 
